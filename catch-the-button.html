@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поймай кнопку</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #120b2e;
+    color: #fff;
+    font-family: "Segoe UI", system-ui, -apple-system, "Trebuchet MS", sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ---------- яркий фон ---------- */
+  .bg {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(150deg, #1c1044 0%, #3b1268 48%, #120a2c 100%);
+    z-index: 0;
+  }
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(64px);
+    will-change: transform;
+  }
+  .b1 { width: 58vmax; height: 58vmax; left: -20vmax; top: -26vmax; background: #ff2e9a; opacity: .55; animation: float1 17s ease-in-out infinite alternate; }
+  .b2 { width: 55vmax; height: 55vmax; right: -22vmax; bottom: -28vmax; background: #00c2ff; opacity: .45; animation: float2 21s ease-in-out infinite alternate; }
+  .b3 { width: 34vmax; height: 34vmax; left: 58%; top: 42%; background: #ffc400; opacity: .32; animation: float3 14s ease-in-out infinite alternate; }
+  .b4 { width: 30vmax; height: 30vmax; left: 18%; bottom: -14vmax; background: #37ff8b; opacity: .28; animation: float4 19s ease-in-out infinite alternate; }
+
+  @keyframes float1 { to { transform: translate(12vmax, 9vmax) scale(1.15); } }
+  @keyframes float2 { to { transform: translate(-11vmax, -7vmax) scale(1.1); } }
+  @keyframes float3 { to { transform: translate(-16vmax, 11vmax) scale(.85); } }
+  @keyframes float4 { to { transform: translate(14vmax, -9vmax) scale(1.2); } }
+
+  /* ---------- счётчики ---------- */
+  .hud {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .stat {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .09);
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .stat .label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #d9d2ff;
+  }
+  .stat .value {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat.wins .value { color: #ffe066; }
+  .stat.bump { animation: bump .3s ease; }
+  @keyframes bump {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(1.14); }
+  }
+
+  /* ---------- кнопка-беглец ---------- */
+  .runner {
+    position: fixed;
+    z-index: 15;
+    visibility: hidden;
+    padding: 22px 44px;
+    border: 4px solid rgba(0, 0, 0, .32);
+    border-radius: 24px;
+    background: #ff2e63;
+    color: #fff;
+    font-family: inherit;
+    font-size: clamp(20px, 2.6vw, 32px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: .01em;
+    white-space: nowrap;
+    cursor: pointer;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, .28);
+    box-shadow: 0 10px 0 rgba(0, 0, 0, .34), 0 20px 45px rgba(0, 0, 0, .35);
+    transform: rotate(-2deg);
+    animation: idle 2.6s ease-in-out infinite;
+    transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+    will-change: left, top;
+  }
+  .runner:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+
+  @keyframes idle {
+    0%, 100% { transform: rotate(-2deg) translateY(0); }
+    50% { transform: rotate(1deg) translateY(-5px); }
+  }
+  @keyframes pop {
+    0% { transform: rotate(-2deg) scale(1); }
+    40% { transform: rotate(3deg) scale(1.12); }
+    100% { transform: rotate(-2deg) scale(1); }
+  }
+  @keyframes dizzy {
+    0% { transform: rotate(-9deg) scale(1); }
+    100% { transform: rotate(9deg) scale(1.03); }
+  }
+  @keyframes hue {
+    from { filter: hue-rotate(0deg); }
+    to { filter: hue-rotate(360deg); }
+  }
+
+  .runner.pop { animation: pop .32s ease; }
+
+  .runner.stunned {
+    animation: dizzy .45s ease-in-out infinite alternate;
+    border-style: dashed;
+  }
+
+  .runner.caught {
+    animation: hue .9s linear infinite;
+    cursor: default;
+    border-color: #fff;
+    transform: rotate(0deg) scale(1.06);
+    transition: left .55s cubic-bezier(.34, 1.56, .64, 1),
+                top .55s cubic-bezier(.34, 1.56, .64, 1),
+                transform .4s cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  /* ---------- подсказка ---------- */
+  .hint {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    margin: 0;
+    max-width: 90vw;
+    text-align: center;
+    font-size: 14px;
+    color: rgba(255, 255, 255, .62);
+    z-index: 5;
+    pointer-events: none;
+    transition: opacity .35s ease;
+  }
+
+  /* ---------- кнопка звука ---------- */
+  .sound {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .09);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: transform .15s ease, background .15s ease;
+  }
+  .sound:hover { transform: scale(1.08); background: rgba(255, 255, 255, .16); }
+  .sound:active { transform: scale(.95); }
+  .sound:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+  /* ---------- конфетти ---------- */
+  .confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  /* ---------- оверлей победы ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: rgba(10, 6, 28, .55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+  }
+  .overlay.show { opacity: 1; visibility: visible; }
+
+  .card {
+    padding: 34px 42px;
+    text-align: center;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #2a1a5e, #170d38);
+    border: 2px solid rgba(255, 255, 255, .15);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    transform: translateY(14px) scale(.96);
+    transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .overlay.show .card { transform: none; }
+
+  .card .big {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 900;
+  }
+  .card p {
+    margin: 10px 0 22px;
+    font-size: 16px;
+    color: #cdc6f5;
+  }
+
+  .again {
+    padding: 16px 30px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffe066, #ffb300);
+    color: #241200;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #b97d00, 0 14px 30px rgba(255, 179, 0, .35);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .again:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #b97d00;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .runner { animation: none !important; }
+    .overlay, .card { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <span class="blob b4"></span>
+  </div>
+
+  <header class="hud">
+    <div class="stat">
+      <span class="label">Попытки</span>
+      <span class="value" id="attempts">0</span>
+    </div>
+    <div class="stat wins">
+      <span class="label">Победы</span>
+      <span class="value" id="wins">0</span>
+    </div>
+  </header>
+
+  <button id="sound" class="sound" type="button" aria-label="Выключить звук" title="Выключить звук">🔊</button>
+
+  <button id="runner" class="runner" type="button">Нажми меня! 😜</button>
+
+  <p class="hint">Наведи мышку на кнопку и попробуй успеть кликнуть — иногда кнопка выдыхается 😉</p>
+
+  <canvas id="confetti" class="confetti"></canvas>
+
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <div class="big">🎉 Поймал!</div>
+      <p id="result">Кнопка сдалась.</p>
+      <button id="again" class="again" type="button">Сыграть ещё раз</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const btn = document.getElementById('runner');
+  const attemptsEl = document.getElementById('attempts');
+  const winsEl = document.getElementById('wins');
+  const overlay = document.getElementById('overlay');
+  const resultEl = document.getElementById('result');
+  const againBtn = document.getElementById('again');
+  const hint = document.querySelector('.hint');
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+
+  const PHRASES = [
+    'Не попал!',
+    'Слишком медленно!',
+    'А вот и нет!',
+    'Улитка быстрее! 🐌',
+    'Мимо! 😜',
+    'Я тут! Нет, там!',
+    'Догоняй! 🏃',
+    'Кнопка-невидимка!',
+    'Попробуй ещё!',
+    'Хитрая кнопка 😏',
+    'Не сегодня!',
+    'Почти-почти!'
+  ];
+  const COLORS = ['#ff2e63', '#ff8c00', '#00c2a8', '#7b2ff7', '#00b4ff', '#ff4fd8', '#ffd400', '#4ade80'];
+  const DARK_TEXT = new Set(['#ffd400', '#4ade80']);
+  const CONFETTI_COLORS = ['#ff2e63', '#ffd400', '#00d4ff', '#7b2ff7', '#00e6a8', '#ff8c00', '#ff4fd8', '#ffffff'];
+
+  let attempts = 0;
+  let wins = 0;
+  let roundStart = 0;
+  let caught = false;
+  let stunned = false;
+  let hovering = false;
+  let dodges = 0;
+  let stunTimer = 0;
+  let lastPhrase = '';
+  let currentColor = '#ff2e63';
+
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (list) => list[rand(list.length)];
+
+  /* ---------------- звук ---------------- */
+  let audioCtx = null;
+  let soundOn = true;
+  let lastClickAt = 0;
+
+  function getAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function withAudio(play, wait) {
+    if (!soundOn) return;
+
+    const ac = getAudio();
+    if (!ac) return;
+
+    if (ac.state === 'running') {
+      play(ac);
+      return;
+    }
+
+    // Пока браузер не разрешил звук, тихие щелчки не копим,
+    // а важные звуки (победа) доиграем после разблокировки.
+    if (!wait) return;
+
+    ac.resume().then(() => {
+      if (soundOn && ac.state === 'running') play(ac);
+    }).catch(() => {});
+  }
+
+  function playClick(strength, force) {
+    if (!soundOn) return;
+
+    const now = performance.now();
+    if (!force && now - lastClickAt < 35) return;
+    lastClickAt = now;
+
+    withAudio((ac) => {
+      const t = ac.currentTime;
+      const vol = strength == null ? 1 : strength;
+
+      // шумовой «треск» — тот самый щелчок
+      const len = Math.floor(ac.sampleRate * 0.055);
+      const buffer = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        const k = i / len;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 4);
+      }
+
+      const noise = ac.createBufferSource();
+      noise.buffer = buffer;
+
+      const hp = ac.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 1600;
+
+      const noiseGain = ac.createGain();
+      noiseGain.gain.value = 0.14 * vol;
+
+      noise.connect(hp).connect(noiseGain).connect(ac.destination);
+      noise.start(t);
+
+      // короткий «пластиковый» призвук кнопки
+      const osc = ac.createOscillator();
+      const oscGain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(950 + Math.random() * 350, t);
+      osc.frequency.exponentialRampToValueAtTime(430, t + 0.055);
+
+      oscGain.gain.setValueAtTime(0.0001, t);
+      oscGain.gain.exponentialRampToValueAtTime(0.1 * vol, t + 0.004);
+      oscGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+
+      osc.connect(oscGain).connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.09);
+    }, force);
+  }
+
+  function playChime() {
+    withAudio((ac) => {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      const start = ac.currentTime + 0.06;
+
+      notes.forEach((freq, i) => {
+        const t = start + i * 0.09;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.1, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+
+        osc.connect(gain).connect(ac.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }, true);
+  }
+
+  function unlockAudio() {
+    const ac = getAudio();
+    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+  }
+
+  /* ---------------- конфетти ---------------- */
+  let particles = [];
+  let rafId = 0;
+  let dpr = 1;
+
+  function sizeCanvas() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function burst(x, y, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 10;
+      particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 3,
+        w: 5 + Math.random() * 8,
+        h: 4 + Math.random() * 9,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.35,
+        color: pick(CONFETTI_COLORS),
+        life: 1
+      });
+    }
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+
+  function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    for (const p of particles) {
+      p.vy += 0.22;
+      p.vx *= 0.992;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.life -= 0.007;
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+
+    particles = particles.filter((p) => p.life > 0 && p.y < innerHeight + 80);
+
+    if (particles.length) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+    }
+  }
+
+  /* ---------------- позиционирование ---------------- */
+  function place(x, y) {
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+  }
+
+  function centerButton() {
+    const x = Math.max(8, (innerWidth - btn.offsetWidth) / 2);
+    const y = Math.max(8, (innerHeight - btn.offsetHeight) / 2);
+    place(x, y);
+  }
+
+  function randomSpot() {
+    const w = btn.offsetWidth;
+    const h = btn.offsetHeight;
+    const margin = 14;
+    const topLimit = 96;
+    const maxX = Math.max(margin, innerWidth - w - margin);
+    const maxY = Math.max(topLimit, innerHeight - h - margin);
+
+    place(
+      margin + Math.random() * Math.max(0, maxX - margin),
+      topLimit + Math.random() * Math.max(0, maxY - topLimit)
+    );
+  }
+
+  /* ---------------- внешний вид ---------------- */
+  function nextPhrase() {
+    let phrase = pick(PHRASES);
+    while (PHRASES.length > 1 && phrase === lastPhrase) phrase = pick(PHRASES);
+    lastPhrase = phrase;
+    return phrase;
+  }
+
+  function applyColor(color) {
+    currentColor = color;
+    btn.style.backgroundColor = color;
+    btn.style.color = DARK_TEXT.has(color) ? '#221000' : '#fff';
+    btn.style.textShadow = DARK_TEXT.has(color) ? 'none' : '0 2px 0 rgba(0,0,0,.28)';
+  }
+
+  function nextColor() {
+    let color = pick(COLORS);
+    while (COLORS.length > 1 && color === currentColor) color = pick(COLORS);
+    applyColor(color);
+  }
+
+  function bump(el) {
+    const stat = el.closest('.stat');
+    if (!stat) return;
+    stat.classList.remove('bump');
+    void stat.offsetWidth;
+    stat.classList.add('bump');
+  }
+
+  /* ---------------- игра ---------------- */
+  function dodge() {
+    if (caught || stunned) return;
+
+    attempts += 1;
+    attemptsEl.textContent = attempts;
+    bump(attemptsEl);
+    hint.style.opacity = '0';
+    playClick();
+
+    btn.classList.remove('pop');
+    void btn.offsetWidth;
+    btn.classList.add('pop');
+
+    randomSpot();
+    nextColor();
+    btn.textContent = nextPhrase();
+
+    dodges += 1;
+    if (dodges >= 4 || Math.random() < 0.12) {
+      dodges = 0;
+      makeDizzy();
+    }
+  }
+
+  function makeDizzy() {
+    stunned = true;
+    btn.classList.remove('pop');
+    btn.classList.add('stunned');
+    btn.textContent = 'Ой, устала… 😵‍💫';
+
+    clearTimeout(stunTimer);
+    stunTimer = window.setTimeout(() => {
+      if (caught) return;
+      stunned = false;
+      btn.classList.remove('stunned');
+
+      if (hovering) {
+        dodge();
+      } else {
+        btn.textContent = nextPhrase();
+        nextColor();
+      }
+    }, 1100);
+  }
+
+  function win() {
+    if (caught) return;
+    caught = true;
+    stunned = false;
+    clearTimeout(stunTimer);
+
+    wins += 1;
+    winsEl.textContent = wins;
+    bump(winsEl);
+    hint.style.opacity = '0';
+    playClick(1.15, true);
+    playChime();
+    overlay.classList.remove('show');
+
+    btn.classList.remove('stunned', 'pop');
+    btn.classList.add('caught');
+    btn.textContent = 'Поймал! 🎉';
+    btn.style.color = '#251100';
+    btn.style.textShadow = 'none';
+    btn.style.background = 'linear-gradient(135deg, #ffe066, #ffb300 45%, #ff6b6b)';
+
+    centerButton();
+
+    const used = Math.max(0, attempts - roundStart);
+    resultEl.textContent = used === 0
+      ? 'Поймал без единой попытки. Ведьмак? 🧙'
+      : 'Попыток до победы: ' + used;
+
+    burst(innerWidth / 2, innerHeight / 2, 170);
+
+    window.setTimeout(() => overlay.classList.add('show'), 800);
+  }
+
+  function restart() {
+    overlay.classList.remove('show');
+    clearTimeout(stunTimer);
+
+    caught = false;
+    stunned = false;
+    dodges = 0;
+    lastPhrase = '';
+    roundStart = attempts;
+
+    btn.classList.remove('caught', 'stunned', 'pop');
+    btn.textContent = 'Нажми меня! 😜';
+    btn.style.background = '';
+    applyColor('#ff2e63');
+
+    centerButton();
+    hint.style.opacity = '';
+    btn.blur();
+  }
+
+  /* ---------------- события ---------------- */
+  btn.addEventListener('pointerenter', () => {
+    hovering = true;
+    if (caught || stunned) return;
+    dodge();
+  });
+
+  btn.addEventListener('pointerleave', () => {
+    hovering = false;
+  });
+
+  btn.addEventListener('pointerdown', (e) => {
+    if (caught) return;
+    e.preventDefault();
+    win();
+  });
+
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    win();
+  });
+
+  btn.addEventListener('animationend', (e) => {
+    if (e.animationName === 'pop') btn.classList.remove('pop');
+  });
+
+  againBtn.addEventListener('click', restart);
+
+  const soundBtn = document.getElementById('sound');
+  soundBtn.addEventListener('click', () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? '🔊' : '🔇';
+    const label = soundOn ? 'Выключить звук' : 'Включить звук';
+    soundBtn.setAttribute('aria-label', label);
+    soundBtn.title = label;
+
+    if (soundOn) {
+      lastClickAt = 0;
+      playClick(0.7, true);
+    }
+  });
+
+  window.addEventListener('pointerdown', unlockAudio, { passive: true });
+  window.addEventListener('keydown', unlockAudio);
+
+  function onResize() {
+    sizeCanvas();
+
+    if (caught) {
+      centerButton();
+      return;
+    }
+    if (!btn.style.left) return;
+
+    const margin = 10;
+    const left = parseFloat(btn.style.left);
+    const top = parseFloat(btn.style.top);
+    const x = Math.min(left, Math.max(margin, innerWidth - btn.offsetWidth - margin));
+    const y = Math.min(top, Math.max(96, innerHeight - btn.offsetHeight - margin));
+
+    place(Math.max(margin, x), Math.max(96, y));
+  }
+
+  window.addEventListener('resize', onResize);
+
+  function init() {
+    sizeCanvas();
+    if (attempts === 0 && !caught) centerButton();
+    btn.style.visibility = 'visible';
+  }
+
+  init();
+  window.addEventListener('load', init);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (attempts === 0 && !caught) centerButton();
+    });
+  }
+})();
+</script>
+</body>
+</html>
