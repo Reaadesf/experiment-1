@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#120b2e">
-<title>Поймай кнопку</title>
+<meta name="theme-color" content="#0a1628">
+<title>Поймай кнопку 🎄</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
     margin: 0;
     overflow: hidden;
-    background: #120b2e;
+    background: #0a1628;
     color: #fff;
     font-family: "Segoe UI", system-ui, -apple-system, "Trebuchet MS", sans-serif;
     -webkit-user-select: none;
@@ -22,21 +22,62 @@
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
 
+  /* ---------- зимний фон ---------- */
   .bg {
     position: fixed; inset: 0; overflow: hidden;
-    background: linear-gradient(150deg, #1c1044 0%, #3b1268 48%, #120a2c 100%);
+    background: linear-gradient(160deg, #061224 0%, #0f2847 40%, #1a3a5c 70%, #0a1628 100%);
     z-index: 0;
   }
-  .blob { position: absolute; border-radius: 50%; filter: blur(64px); will-change: transform; }
-  .b1 { width: 58vmax; height: 58vmax; left: -20vmax; top: -26vmax; background: #ff2e9a; opacity: .55; animation: float1 17s ease-in-out infinite alternate; }
-  .b2 { width: 55vmax; height: 55vmax; right: -22vmax; bottom: -28vmax; background: #00c2ff; opacity: .45; animation: float2 21s ease-in-out infinite alternate; }
-  .b3 { width: 34vmax; height: 34vmax; left: 58%; top: 42%; background: #ffc400; opacity: .32; animation: float3 14s ease-in-out infinite alternate; }
-  .b4 { width: 30vmax; height: 30vmax; left: 18%; bottom: -14vmax; background: #37ff8b; opacity: .28; animation: float4 19s ease-in-out infinite alternate; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(70px); will-change: transform; }
+  .b1 { width: 58vmax; height: 58vmax; left: -20vmax; top: -26vmax; background: #1e5fa8; opacity: .4; animation: float1 17s ease-in-out infinite alternate; }
+  .b2 { width: 55vmax; height: 55vmax; right: -22vmax; bottom: -28vmax; background: #7b2ff7; opacity: .35; animation: float2 21s ease-in-out infinite alternate; }
+  .b3 { width: 34vmax; height: 34vmax; left: 58%; top: 42%; background: #ffd700; opacity: .18; animation: float3 14s ease-in-out infinite alternate; }
+  .b4 { width: 30vmax; height: 30vmax; left: 18%; bottom: -14vmax; background: #00e6a8; opacity: .2; animation: float4 19s ease-in-out infinite alternate; }
   @keyframes float1 { to { transform: translate(12vmax, 9vmax) scale(1.15); } }
   @keyframes float2 { to { transform: translate(-11vmax, -7vmax) scale(1.1); } }
   @keyframes float3 { to { transform: translate(-16vmax, 11vmax) scale(.85); } }
   @keyframes float4 { to { transform: translate(14vmax, -9vmax) scale(1.2); } }
 
+  /* снегопад */
+  .snow {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+  }
+  .flake {
+    position: absolute; top: -20px;
+    color: #fff; opacity: .8;
+    animation: fall linear infinite;
+    text-shadow: 0 0 6px rgba(180, 220, 255, .8);
+    will-change: transform;
+  }
+  @keyframes fall {
+    0% { transform: translateY(-20px) translateX(0) rotate(0deg); }
+    100% { transform: translateY(105vh) translateX(30px) rotate(360deg); }
+  }
+
+  /* ---------- гирлянда ---------- */
+  .garland {
+    position: fixed; top: 0; left: 0; right: 0; height: 34px; z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 8% 22px, #ff2e63 0 5px, transparent 6px),
+      radial-gradient(circle at 18% 22px, #ffd700 0 5px, transparent 6px),
+      radial-gradient(circle at 28% 22px, #00e6a8 0 5px, transparent 6px),
+      radial-gradient(circle at 38% 22px, #00b4ff 0 5px, transparent 6px),
+      radial-gradient(circle at 48% 22px, #ff4fd8 0 5px, transparent 6px),
+      radial-gradient(circle at 58% 22px, #ff2e63 0 5px, transparent 6px),
+      radial-gradient(circle at 68% 22px, #ffd700 0 5px, transparent 6px),
+      radial-gradient(circle at 78% 22px, #00e6a8 0 5px, transparent 6px),
+      radial-gradient(circle at 88% 22px, #00b4ff 0 5px, transparent 6px),
+      radial-gradient(circle at 98% 22px, #ff4fd8 0 5px, transparent 6px);
+    filter: drop-shadow(0 0 6px rgba(255, 215, 0, .5));
+    animation: garlandBlink 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes garlandBlink {
+    0% { opacity: .7; filter: drop-shadow(0 0 4px rgba(255, 215, 0, .4)); }
+    100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(255, 215, 0, .8)); }
+  }
+
+  /* ---------- счётчики и режимы ---------- */
   .hud {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top));
@@ -48,14 +89,14 @@
   .stat {
     display: flex; align-items: baseline; gap: 8px;
     padding: 7px 14px; border-radius: 999px;
-    background: rgba(255,255,255,.09);
-    border: 1px solid rgba(255,255,255,.18);
-    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(180, 220, 255, .25);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 20px rgba(100, 180, 255, .05);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
-  .stat .label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #d9d2ff; }
+  .stat .label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #b8d4f0; }
   .stat .value { font-size: 22px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
-  .stat.wins .value { color: #ffe066; }
+  .stat.wins .value { color: #ffd700; }
   .stat.losses .value { color: #ff6b8b; }
   .stat.bump { animation: bump .3s ease; }
   @keyframes bump { 0%,100%{transform:scale(1);} 45%{transform:scale(1.14);} }
@@ -68,38 +109,58 @@
   }
   .mode-btn {
     padding: 8px 12px;
-    border: 1px solid rgba(255,255,255,.2);
+    border: 1px solid rgba(180, 220, 255, .25);
     border-radius: 999px;
-    background: rgba(255,255,255,.09);
-    color: #fff; font-family: inherit; font-size: 12px; font-weight: 700;
+    background: rgba(255,255,255,.1);
+    color: #e8f4ff; font-family: inherit; font-size: 12px; font-weight: 700;
     cursor: pointer;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     transition: background .15s ease, transform .12s ease;
   }
   .mode-btn.active {
-    background: linear-gradient(180deg, #ffe066, #ffb300);
-    color: #241200; border-color: transparent;
+    background: linear-gradient(180deg, #ffd700, #ff9500);
+    color: #1a0f00; border-color: transparent;
+    box-shadow: 0 0 14px rgba(255, 215, 0, .5);
   }
   .mode-btn:active { transform: scale(.95); }
   .mode-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
+  /* ---------- кнопка-беглец ---------- */
   .runner {
     position: fixed; z-index: 15; visibility: hidden;
     padding: 18px 36px;
-    border: 4px solid rgba(0,0,0,.32);
+    border: 4px solid rgba(0,0,0,.35);
     border-radius: 22px;
-    background: #ff2e63; color: #fff;
+    background: #c1121f; color: #fff;
     font-family: inherit;
     font-size: clamp(18px, 2.6vw, 30px); font-weight: 900; line-height: 1.1;
     letter-spacing: .01em; white-space: nowrap; cursor: pointer;
-    text-shadow: 0 2px 0 rgba(0,0,0,.28);
-    box-shadow: 0 10px 0 rgba(0,0,0,.34), 0 20px 45px rgba(0,0,0,.35);
+    text-shadow: 0 2px 0 rgba(0,0,0,.35);
+    box-shadow: 0 10px 0 rgba(0,0,0,.38), 0 20px 45px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255, 215, 0, .25);
     transform: rotate(-2deg);
     animation: idle 2.6s ease-in-out infinite;
     transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
     will-change: left, top;
     max-width: calc(100vw - 24px);
     overflow: hidden; text-overflow: ellipsis;
+  }
+  /* шапка Санты — псевдоэлемент */
+  .runner::before {
+    content: "";
+    position: absolute;
+    top: -14px; left: 50%; transform: translateX(-50%);
+    width: 34px; height: 18px;
+    background: #fff;
+    border-radius: 50% 50% 40% 40%;
+    box-shadow: 0 2px 0 rgba(0,0,0,.2);
+    pointer-events: none;
+  }
+  .runner::after {
+    content: "🎅";
+    position: absolute;
+    top: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 18px;
+    pointer-events: none;
   }
   .runner:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 
@@ -109,74 +170,80 @@
   @keyframes hue { from{filter:hue-rotate(0deg);} to{filter:hue-rotate(360deg);} }
 
   .runner.pop { animation: pop .32s ease; }
-  .runner.stunned { animation: dizzy .45s ease-in-out infinite alternate; border-style: dashed; }
+  .runner.stunned { animation: dizzy .45s ease-in-out infinite alternate; border-style: dashed; border-color: #ffd700; }
   .runner.caught {
     animation: hue .9s linear infinite;
-    cursor: default; border-color: #fff;
+    cursor: default; border-color: #ffd700;
     transform: rotate(0deg) scale(1.06);
     transition: left .55s cubic-bezier(.34,1.56,.64,1), top .55s cubic-bezier(.34,1.56,.64,1), transform .4s cubic-bezier(.34,1.56,.64,1);
   }
 
+  /* ---------- кнопки ✅/❌ ---------- */
   .dual-btn {
     position: fixed; z-index: 16; visibility: hidden;
     display: grid; place-items: center;
     width: 92px; height: 92px; padding: 0;
-    border: 4px solid rgba(0,0,0,.32);
+    border: 4px solid rgba(0,0,0,.35);
     border-radius: 26px;
     font-family: inherit; font-size: 46px; line-height: 1;
     cursor: pointer;
-    box-shadow: 0 9px 0 rgba(0,0,0,.34), 0 18px 40px rgba(0,0,0,.35);
+    box-shadow: 0 9px 0 rgba(0,0,0,.38), 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 2px rgba(255, 215, 0, .25);
     transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
     will-change: left, top;
     -webkit-user-select: none; user-select: none;
   }
-  .dual-btn.good { background: #2ecc71; }
-  .dual-btn.bad  { background: #e74c3c; }
+  .dual-btn.good { background: #1b8a4a; }
+  .dual-btn.bad  { background: #c1121f; }
   .dual-btn:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
   @keyframes dualIdle { 0%,100%{transform:rotate(-2deg) translateY(0);} 50%{transform:rotate(2deg) translateY(-4px);} }
   @keyframes dualPop { 0%{transform:scale(1);} 45%{transform:scale(1.14) rotate(4deg);} 100%{transform:scale(1);} }
   @keyframes dualStun { 0%{transform:rotate(-7deg) scale(1);} 100%{transform:rotate(7deg) scale(1.03);} }
   .dual-btn.idle-anim { animation: dualIdle 2.4s ease-in-out infinite; }
   .dual-btn.pop { animation: dualPop .3s ease; }
-  .dual-btn.stunned { animation: dualStun .45s ease-in-out infinite alternate; border-style: dashed; }
-  .dual-btn.caught { animation: hue .9s linear infinite; cursor: default; border-color: #fff; transform: scale(1.06); }
+  .dual-btn.stunned { animation: dualStun .45s ease-in-out infinite alternate; border-style: dashed; border-color: #ffd700; }
+  .dual-btn.caught { animation: hue .9s linear infinite; cursor: default; border-color: #ffd700; transform: scale(1.06); }
   .dual-btn.dimmed { opacity: .35; pointer-events: none; }
 
+  /* ---------- подсказка ---------- */
   .hint {
     position: fixed;
     left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     margin: 0; max-width: 92vw;
     text-align: center; font-size: 13px;
-    color: rgba(255,255,255,.62);
+    color: rgba(200, 225, 255, .7);
     z-index: 5; pointer-events: none;
     transition: opacity .35s ease;
     padding: 0 8px;
+    text-shadow: 0 1px 4px rgba(0,0,0,.6);
   }
 
+  /* ---------- звук ---------- */
   .sound {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top));
     right: calc(10px + env(safe-area-inset-right));
     z-index: 40; display: grid; place-items: center;
     width: 40px; height: 40px; padding: 0;
-    border: 1px solid rgba(255,255,255,.2);
+    border: 1px solid rgba(180, 220, 255, .25);
     border-radius: 50%;
-    background: rgba(255,255,255,.09); color: #fff;
+    background: rgba(255,255,255,.1); color: #fff;
     font-size: 18px; line-height: 1; cursor: pointer;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     transition: transform .15s ease, background .15s ease;
   }
-  .sound:hover { transform: scale(1.08); background: rgba(255,255,255,.16); }
+  .sound:hover { transform: scale(1.08); background: rgba(255,255,255,.18); }
   .sound:active { transform: scale(.95); }
   .sound:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
+  /* ---------- конфетти ---------- */
   .confetti { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
 
+  /* ---------- оверлеи ---------- */
   .overlay {
     position: fixed; inset: 0; z-index: 30;
     display: grid; place-items: center; padding: 16px;
-    background: rgba(10,6,28,.55);
+    background: rgba(6, 18, 36, .6);
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     opacity: 0; visibility: hidden;
     transition: opacity .3s ease, visibility .3s ease;
@@ -187,44 +254,40 @@
     width: 100%; max-width: 380px;
     padding: 28px 26px; text-align: center;
     border-radius: 24px;
-    background: linear-gradient(160deg, #2a1a5e, #170d38);
-    border: 2px solid rgba(255,255,255,.15);
-    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+    background: linear-gradient(160deg, #16305a, #0a1628);
+    border: 2px solid rgba(255, 215, 0, .35);
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 0 30px rgba(100, 180, 255, .05);
     transform: translateY(14px) scale(.96);
     transition: transform .35s cubic-bezier(.34,1.56,.64,1);
   }
   .overlay.show .card { transform: none; }
-  .card .big { font-size: clamp(24px, 4vw, 36px); font-weight: 900; }
-  .card p { margin: 10px 0 20px; font-size: 15px; color: #cdc6f5; }
+  .card .big { font-size: clamp(24px, 4vw, 36px); font-weight: 900; color: #ffd700; }
+  .card p { margin: 10px 0 20px; font-size: 15px; color: #b8d4f0; }
 
   .again {
     padding: 14px 28px; border: none; border-radius: 16px;
-    background: linear-gradient(180deg, #ffe066, #ffb300);
-    color: #241200; font-family: inherit; font-size: 17px; font-weight: 800;
+    background: linear-gradient(180deg, #ffd700, #ff9500);
+    color: #1a0f00; font-family: inherit; font-size: 17px; font-weight: 800;
     cursor: pointer;
-    box-shadow: 0 6px 0 #b97d00, 0 14px 30px rgba(255,179,0,.35);
+    box-shadow: 0 6px 0 #b86d00, 0 14px 30px rgba(255, 179, 0, .4);
     transition: transform .12s ease, box-shadow .12s ease;
   }
-  .again:active { transform: translateY(3px); box-shadow: 0 3px 0 #b97d00; }
+  .again:active { transform: translateY(3px); box-shadow: 0 3px 0 #b86d00; }
+  .again:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
   .overlay.loss .card {
-    background: linear-gradient(160deg, #5e1a2a, #38111a);
-    border-color: rgba(255,120,140,.3);
+    background: linear-gradient(160deg, #4a1420, #1a0810);
+    border-color: rgba(255, 120, 140, .4);
   }
   .overlay.loss .big { color: #ff8fa3; }
   .overlay.loss .again {
-    background: linear-gradient(180deg, #ff8fa3, #e74c3c);
-    color: #2a0008;
-    box-shadow: 0 6px 0 #a02434, 0 14px 30px rgba(231,76,60,.35);
+    background: linear-gradient(180deg, #ff8fa3, #c1121f);
+    color: #fff;
+    box-shadow: 0 6px 0 #7a0d18, 0 14px 30px rgba(193, 18, 31, .4);
   }
 
   @media (max-width: 640px) {
-    .modes {
-      top: auto;
-      bottom: calc(60px + env(safe-area-inset-bottom));
-      left: 50%; transform: translateX(-50%);
-      flex-direction: row;
-    }
+    .modes { top: auto; bottom: calc(60px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
     .mode-btn { padding: 7px 11px; font-size: 11px; }
     .stat { padding: 6px 11px; gap: 6px; }
     .stat .label { font-size: 10px; letter-spacing: .05em; }
@@ -234,6 +297,7 @@
     .runner { padding: 14px 24px; font-size: clamp(16px, 4.5vw, 24px); }
     .dual-btn { width: 78px; height: 78px; font-size: 40px; border-radius: 22px; }
     .sound { width: 36px; height: 36px; font-size: 16px; }
+    .garland { height: 26px; }
   }
   @media (max-width: 400px) {
     .mode-btn { font-size: 10px; padding: 6px 9px; }
@@ -246,7 +310,7 @@
     .hint { bottom: calc(6px + env(safe-area-inset-bottom)); font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .blob, .runner, .dual-btn { animation: none !important; }
+    .blob, .runner, .dual-btn, .flake, .garland { animation: none !important; }
     .overlay, .card { transition: none; }
   }
 </style>
@@ -258,9 +322,11 @@
     <span class="blob b3"></span>
     <span class="blob b4"></span>
   </div>
+  <div class="garland" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
 
   <div class="modes" role="tablist" aria-label="Режим игры">
-    <button class="mode-btn active" id="modeClassic" data-mode="classic" type="button" role="tab" aria-selected="true">Классика</button>
+    <button class="mode-btn active" id="modeClassic" data-mode="classic" type="button" role="tab" aria-selected="true">🎄 Классика</button>
     <button class="mode-btn" id="modeDual" data-mode="dual" type="button" role="tab" aria-selected="false">✅ / ❌</button>
   </div>
 
@@ -272,17 +338,17 @@
 
   <button id="sound" class="sound" type="button" aria-label="Выключить звук" title="Выключить звук">🔊</button>
 
-  <button id="runner" class="runner" type="button">Нажми меня! 😜</button>
+  <button id="runner" class="runner" type="button">Поймай меня! 🎁</button>
   <button id="goodBtn" class="dual-btn good idle-anim" type="button" aria-label="Галочка — нажми">✅</button>
   <button id="badBtn" class="dual-btn bad idle-anim" type="button" aria-label="Крестик — не нажимай">❌</button>
 
-  <p class="hint" id="hint">Наведи мышку на кнопку и попробуй успеть кликнуть — иногда кнопка выдыхается 😉</p>
+  <p class="hint" id="hint">Наведи мышку на кнопку и попробуй успеть кликнуть — иногда она выдыхается 🎅</p>
 
   <canvas id="confetti" class="confetti"></canvas>
 
   <div class="overlay" id="overlay">
     <div class="card">
-      <div class="big" id="resultTitle">🎉 Поймал!</div>
+      <div class="big" id="resultTitle">🎄 Поймал!</div>
       <p id="result">Кнопка сдалась.</p>
       <button id="again" class="again" type="button">Сыграть ещё раз</button>
     </div>
@@ -308,78 +374,80 @@
   const ctx = canvas.getContext('2d');
   const modeClassicBtn = document.getElementById('modeClassic');
   const modeDualBtn = document.getElementById('modeDual');
+  const snowEl = document.getElementById('snow');
 
-  /* ============================================================
-     ОПРЕДЕЛЕНИЕ ПЛАТФОРМЫ
-     ============================================================ */
   const isTouch = window.matchMedia('(pointer: coarse)').matches
     || 'ontouchstart' in window
     || navigator.maxTouchPoints > 0;
 
   /* ============================================================
-     КОНСТАНТЫ СЛОЖНОСТИ (ПОВЫШЕНЫ)
+     СЛОЖНОСТЬ
      ============================================================ */
   const DIFF = {
     classic: {
-      dodgesBeforeStun: 7,
-      stunChance: 0.06,
-      stunDuration: 750,
-      minJumpRatio: 0.35,
-      overlayDelay: 400
+      dodgesBeforeStun: 7, stunChance: 0.06, stunDuration: 750,
+      minJumpRatio: 0.35, overlayDelay: 400
     },
     dual: {
-      goodDodgesBeforeStun: 8,
-      goodStunChance: 0.05,
-      goodStunDuration: 700,
-      badDodgesBeforeStun: 6,
-      badStunChance: 0.04,
-      badStunDuration: 600,
-      minJumpRatio: 0.35,
-      minPairDist: 0.55,
-      overlayDelay: 400,
-      lossOverlayDelay: 350
+      goodDodgesBeforeStun: 8, goodStunChance: 0.05, goodStunDuration: 700,
+      badDodgesBeforeStun: 6, badStunChance: 0.04, badStunDuration: 600,
+      minJumpRatio: 0.35, minPairDist: 0.55,
+      overlayDelay: 400, lossOverlayDelay: 350
     }
   };
 
+  /* новогодние фразы */
   const PHRASES = [
-    'Не попал!', 'Слишком медленно!', 'А вот и нет!', 'Улитка быстрее! 🐌',
-    'Мимо! 😜', 'Я тут! Нет, там!', 'Догоняй! 🏃', 'Кнопка-невидимка!',
-    'Попробуй ещё!', 'Хитрая кнопка 😏', 'Не сегодня!', 'Почти-почти!'
+    'Не попал! 🎅', 'Слишком медленно! ⛄', 'А вот и нет! 🎁',
+    'Олень быстрее! 🦌', 'Мимо! ❄️', 'Я тут! Нет, там! 🎄',
+    'Догоняй! 🏃', 'Кнопка-снежинка! ❄️', 'Попробуй ещё! 🎉',
+    'Хитрая кнопка 😏', 'Не сегодня! ⭐', 'Почти-почти! 🔔'
   ];
-  const COLORS = ['#ff2e63', '#ff8c00', '#00c2a8', '#7b2ff7', '#00b4ff', '#ff4fd8', '#ffd400', '#4ade80'];
-  const DARK_TEXT = new Set(['#ffd400', '#4ade80']);
-  const CONFETTI_COLORS = ['#ff2e63', '#ffd400', '#00d4ff', '#7b2ff7', '#00e6a8', '#ff8c00', '#ff4fd8', '#ffffff'];
+  const COLORS = ['#c1121f', '#1b8a4a', '#0f2847', '#7b2ff7', '#00b4ff', '#ff4fd8', '#ffd700', '#00e6a8'];
+  const DARK_TEXT = new Set(['#ffd700', '#00e6a8']);
+  const CONFETTI_COLORS = ['#c1121f', '#ffd700', '#00d4ff', '#7b2ff7', '#00e6a8', '#ffffff', '#ff4fd8', '#1b8a4a'];
 
   let attempts = 0, wins = 0, losses = 0;
   let roundStart = 0;
-  let caught = false;
-  let stunned = false;
-  let hovering = false;
-  let dodges = 0;
-  let stunTimer = 0;
-  let lastPhrase = '';
-  let currentColor = '#ff2e63';
+  let caught = false, stunned = false, hovering = false;
+  let dodges = 0, stunTimer = 0;
+  let lastPhrase = '', currentColor = '#c1121f';
   let mode = 'classic';
 
-  // dual-состояние
   let goodStunned = false, badStunned = false;
   let goodStunTimer = 0, badStunTimer = 0;
   let goodDodges = 0, badDodges = 0;
   let goodHover = false, badHover = false;
 
-  // защита от «двойного» срабатывания на тач-устройствах
-  let touchDodged = false;
-  let touchTime = 0;
+  let touchDodged = false, touchTime = 0;
 
   const rand = (n) => Math.floor(Math.random() * n);
   const pick = (list) => list[rand(list.length)];
 
   /* ============================================================
+     СНЕГОПАД
+     ============================================================ */
+  function initSnow() {
+    const flakes = ['❄', '❅', '❆', '•', '✻'];
+    const count = isTouch ? 22 : 40;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.className = 'flake';
+      s.textContent = pick(flakes);
+      const size = 8 + Math.random() * 16;
+      s.style.fontSize = size + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.animationDuration = (6 + Math.random() * 10) + 's';
+      s.style.animationDelay = (-Math.random() * 15) + 's';
+      s.style.opacity = 0.3 + Math.random() * 0.6;
+      snowEl.appendChild(s);
+    }
+  }
+
+  /* ============================================================
      ЗВУК
      ============================================================ */
-  let audioCtx = null;
-  let soundOn = true;
-  let lastClickAt = 0;
+  let audioCtx = null, soundOn = true, lastClickAt = 0;
 
   function getAudio() {
     if (!audioCtx) {
@@ -432,18 +500,19 @@
   }
   function playChime() {
     withAudio((ac) => {
-      const notes = [523.25, 659.25, 783.99, 1046.5];
-      const start = ac.currentTime + 0.06;
+      // новогодняя мелодия — «Jingle Bells»
+      const notes = [659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25];
+      const start = ac.currentTime + 0.05;
       notes.forEach((freq, i) => {
-        const t = start + i * 0.09;
+        const t = start + i * 0.13;
         const osc = ac.createOscillator();
         const gain = ac.createGain();
         osc.type = 'triangle'; osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.1, t + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.09, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
         osc.connect(gain).connect(ac.destination);
-        osc.start(t); osc.stop(t + 0.36);
+        osc.start(t); osc.stop(t + 0.2);
       });
     }, true);
   }
@@ -468,11 +537,9 @@
   }
 
   /* ============================================================
-     КОНФЕТТИ
+     КОНФЕТТИ (снежинки/звёздочки)
      ============================================================ */
-  let particles = [];
-  let rafId = 0;
-  let dpr = 1;
+  let particles = [], rafId = 0, dpr = 1;
 
   function sizeCanvas() {
     dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -495,7 +562,8 @@
         rot: Math.random() * Math.PI * 2,
         vr: (Math.random() - 0.5) * 0.35,
         color: pick(CONFETTI_COLORS),
-        life: 1
+        life: 1,
+        star: Math.random() < 0.4 // звёздочка
       });
     }
     if (!rafId) rafId = requestAnimationFrame(tick);
@@ -509,7 +577,20 @@
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.translate(p.x, p.y); ctx.rotate(p.rot);
       ctx.fillStyle = p.color;
-      ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      if (p.star) {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 72 - 90) * Math.PI / 180;
+          const r1 = p.w, r2 = p.w * 0.45;
+          ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          const a2 = a + Math.PI / 5;
+          ctx.lineTo(Math.cos(a2) * r2, Math.sin(a2) * r2);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+      }
       ctx.restore();
     }
     particles = particles.filter((p) => p.life > 0 && p.y < innerHeight + 80);
@@ -539,47 +620,35 @@
     const c = clampPos(el, (innerWidth - el.offsetWidth) / 2, (innerHeight - el.offsetHeight) / 2);
     place(el, c.x, c.y);
   }
-
-  // Случайная точка, но НЕ ближе minJumpRatio от текущей позиции
   function randomSpot(el, minJumpRatio) {
     const w = el.offsetWidth, h = el.offsetHeight;
     const topLimit = SAFE_TOP();
     const bottomLimit = innerHeight - h - MARGIN - BOTTOM_PAD();
     const maxX = Math.max(MARGIN, innerWidth - w - MARGIN);
     const maxY = Math.max(topLimit, bottomLimit);
-
     const curX = parseFloat(el.style.left) || 0;
     const curY = parseFloat(el.style.top) || 0;
-    const curCX = curX + w / 2;
-    const curCY = curY + h / 2;
-
+    const curCX = curX + w / 2, curCY = curY + h / 2;
     const minDist = Math.max(innerWidth, innerHeight) * (minJumpRatio || 0.3);
-
     let bestX = MARGIN, bestY = topLimit, bestScore = -1;
     for (let i = 0; i < 18; i++) {
       const x = MARGIN + Math.random() * Math.max(0, maxX - MARGIN);
       const y = topLimit + Math.random() * Math.max(0, maxY - topLimit);
-      const dx = (x + w / 2) - curCX;
-      const dy = (y + h / 2) - curCY;
-      const d = Math.hypot(dx, dy);
+      const d = Math.hypot((x + w / 2) - curCX, (y + h / 2) - curCY);
       if (d >= minDist) { bestX = x; bestY = y; bestScore = d; break; }
       if (d > bestScore) { bestScore = d; bestX = x; bestY = y; }
     }
     place(el, bestX, bestY);
   }
-
-  // Разнести две кнопки на большое расстояние
   function randomSpotPair(a, b, minPairRatio) {
     const w = a.offsetWidth, h = a.offsetHeight;
     const topLimit = SAFE_TOP();
     const bottomLimit = innerHeight - h - MARGIN - BOTTOM_PAD();
     const maxX = Math.max(MARGIN, innerWidth - w - MARGIN);
     const maxY = Math.max(topLimit, bottomLimit);
-
     const ax = MARGIN + Math.random() * Math.max(0, maxX - MARGIN);
     const ay = topLimit + Math.random() * Math.max(0, maxY - topLimit);
     place(a, ax, ay);
-
     const minDist = Math.max(innerWidth, innerHeight) * (minPairRatio || 0.5);
     let bestX = MARGIN, bestY = topLimit, bestScore = -1;
     for (let i = 0; i < 24; i++) {
@@ -604,8 +673,8 @@
   function applyColor(color) {
     currentColor = color;
     btn.style.backgroundColor = color;
-    btn.style.color = DARK_TEXT.has(color) ? '#221000' : '#fff';
-    btn.style.textShadow = DARK_TEXT.has(color) ? 'none' : '0 2px 0 rgba(0,0,0,.28)';
+    btn.style.color = DARK_TEXT.has(color) ? '#1a0f00' : '#fff';
+    btn.style.textShadow = DARK_TEXT.has(color) ? 'none' : '0 2px 0 rgba(0,0,0,.35)';
   }
   function nextColor() {
     let color = pick(COLORS);
@@ -621,7 +690,7 @@
   }
 
   /* ============================================================
-     КЛАССИЧЕСКИЙ РЕЖИМ
+     КЛАССИКА
      ============================================================ */
   function dodge() {
     if (caught || stunned || mode !== 'classic') return;
@@ -630,27 +699,23 @@
     bump(attemptsEl);
     hint.style.opacity = '0';
     playClick();
-
     btn.classList.remove('pop');
     void btn.offsetWidth;
     btn.classList.add('pop');
-
     randomSpot(btn, DIFF.classic.minJumpRatio);
     nextColor();
     btn.textContent = nextPhrase();
-
     dodges += 1;
     if (dodges >= DIFF.classic.dodgesBeforeStun || Math.random() < DIFF.classic.stunChance) {
       dodges = 0;
       makeDizzy();
     }
   }
-
   function makeDizzy() {
     stunned = true;
     btn.classList.remove('pop');
     btn.classList.add('stunned');
-    btn.textContent = 'Ой, устала… 😵‍💫';
+    btn.textContent = 'Ой, устала… 😵‍💫🎄';
     clearTimeout(stunTimer);
     stunTimer = window.setTimeout(() => {
       if (caught || mode !== 'classic') return;
@@ -660,13 +725,10 @@
       else { btn.textContent = nextPhrase(); nextColor(); }
     }, DIFF.classic.stunDuration);
   }
-
   function winClassic() {
     if (caught || mode !== 'classic') return;
-    caught = true;
-    stunned = false;
+    caught = true; stunned = false;
     clearTimeout(stunTimer);
-
     wins += 1;
     winsEl.textContent = wins;
     bump(winsEl);
@@ -674,45 +736,38 @@
     playClick(1.15, true);
     playChime();
     overlay.classList.remove('show', 'loss');
-    resultTitleEl.textContent = '🎉 Поймал!';
-
+    resultTitleEl.textContent = '🎄 Поймал!';
     btn.classList.remove('stunned', 'pop');
     btn.classList.add('caught');
-    btn.textContent = 'Поймал! 🎉';
-    btn.style.color = '#251100';
+    btn.textContent = 'Поймал! 🎉🎁';
+    btn.style.color = '#1a0f00';
     btn.style.textShadow = 'none';
-    btn.style.background = 'linear-gradient(135deg, #ffe066, #ffb300 45%, #ff6b6b)';
+    btn.style.background = 'linear-gradient(135deg, #ffd700, #ff9500 45%, #c1121f)';
     centerButton(btn);
-
     const used = Math.max(0, attempts - roundStart);
     resultEl.textContent = used === 0
-      ? 'Поймал без единой попытки. Ведьмак? 🧙'
+      ? 'Поймал без единой попытки. Дед Мороз? 🎅'
       : 'Попыток до победы: ' + used;
-
     burst(innerWidth / 2, innerHeight / 2, 170);
     window.setTimeout(() => overlay.classList.add('show'), DIFF.classic.overlayDelay);
   }
 
   /* ============================================================
-     РЕЖИМ ГАЛОЧКА/КРЕСТИК
+     DUAL
      ============================================================ */
   function dualDodge(el, isGood) {
     if (caught || mode !== 'dual') return;
     if (isGood && goodStunned) return;
     if (!isGood && badStunned) return;
-
     attempts += 1;
     attemptsEl.textContent = attempts;
     bump(attemptsEl);
     hint.style.opacity = '0';
     playClick();
-
     el.classList.remove('pop');
     void el.offsetWidth;
     el.classList.add('pop');
-
     randomSpotPair(goodBtn, badBtn, DIFF.dual.minPairDist);
-
     if (isGood) {
       goodDodges += 1;
       if (goodDodges >= DIFF.dual.goodDodgesBeforeStun || Math.random() < DIFF.dual.goodStunChance) {
@@ -727,7 +782,6 @@
       }
     }
   }
-
   function stunGood() {
     goodStunned = true;
     goodBtn.classList.remove('pop');
@@ -754,13 +808,10 @@
       if (badHover) dualDodge(badBtn, false);
     }, DIFF.dual.badStunDuration);
   }
-
   function winDual() {
     if (caught || mode !== 'dual') return;
-    caught = true;
-    goodStunned = false; badStunned = false;
+    caught = true; goodStunned = false; badStunned = false;
     clearTimeout(goodStunTimer); clearTimeout(badStunTimer);
-
     wins += 1;
     winsEl.textContent = wins;
     bump(winsEl);
@@ -768,28 +819,22 @@
     playClick(1.15, true);
     playChime();
     overlay.classList.remove('show', 'loss');
-    resultTitleEl.textContent = '✅ Победа!';
-
+    resultTitleEl.textContent = '✅ Победа! 🎄';
     goodBtn.classList.remove('stunned', 'pop', 'idle-anim');
     badBtn.classList.remove('stunned', 'pop', 'idle-anim');
     goodBtn.classList.add('caught');
     badBtn.classList.add('dimmed');
-
     const used = Math.max(0, attempts - roundStart);
     resultEl.textContent = used === 0
-      ? 'Поймал без единой попытки. Ведьмак? 🧙'
+      ? 'Поймал без единой попытки. Дед Мороз? 🎅'
       : 'Попыток до победы: ' + used;
-
     burst(innerWidth / 2, innerHeight / 2, 170);
     window.setTimeout(() => overlay.classList.add('show'), DIFF.dual.overlayDelay);
   }
-
   function loseDual() {
     if (caught || mode !== 'dual') return;
-    caught = true;
-    goodStunned = false; badStunned = false;
+    caught = true; goodStunned = false; badStunned = false;
     clearTimeout(goodStunTimer); clearTimeout(badStunTimer);
-
     losses += 1;
     lossesEl.textContent = losses;
     bump(lossesEl);
@@ -797,13 +842,11 @@
     playBuzzer();
     overlay.classList.add('loss');
     resultTitleEl.textContent = '💥 Крестик!';
-    resultEl.textContent = 'Ты нажал на крестик — это ловушка. В следующий раз будь внимательнее!';
-
+    resultEl.textContent = 'Ты нажал на крестик — а это ловушка. В следующий раз будь внимательнее!';
     goodBtn.classList.remove('stunned', 'pop', 'idle-anim');
     badBtn.classList.remove('stunned', 'pop', 'idle-anim');
     badBtn.classList.add('caught');
     goodBtn.classList.add('dimmed');
-
     window.setTimeout(() => overlay.classList.add('show'), DIFF.dual.lossOverlayDelay);
   }
 
@@ -813,41 +856,34 @@
   function setMode(newMode) {
     if (mode === newMode) return;
     mode = newMode;
-
     overlay.classList.remove('show', 'loss');
     clearTimeout(stunTimer); clearTimeout(goodStunTimer); clearTimeout(badStunTimer);
-
     caught = false; stunned = false;
     goodStunned = false; badStunned = false;
     hovering = false; goodHover = false; badHover = false;
     dodges = 0; goodDodges = 0; badDodges = 0;
     roundStart = attempts;
-
     modeClassicBtn.classList.toggle('active', mode === 'classic');
     modeDualBtn.classList.toggle('active', mode === 'dual');
     modeClassicBtn.setAttribute('aria-selected', mode === 'classic');
     modeDualBtn.setAttribute('aria-selected', mode === 'dual');
     lossesStat.hidden = mode !== 'dual';
-
     if (mode === 'classic') {
       btn.style.display = '';
       btn.style.visibility = 'visible';
       btn.classList.remove('caught', 'stunned', 'pop');
-      btn.textContent = 'Нажми меня! 😜';
+      btn.textContent = 'Поймай меня! 🎁';
       btn.style.background = '';
-      applyColor('#ff2e63');
+      applyColor('#c1121f');
       btn.style.left = ''; btn.style.top = '';
       requestAnimationFrame(() => centerButton(btn));
-
       goodBtn.style.display = 'none';
       badBtn.style.display = 'none';
-
       hint.textContent = isTouch
-        ? 'Коснись кнопки — но она может успеть убежать. Иногда она устаёт — лови момент! 😉'
-        : 'Наведи мышку на кнопку и попробуй успеть кликнуть — иногда кнопка выдыхается 😉';
+        ? 'Коснись кнопки — но она может успеть убежать. Иногда она устаёт — лови момент! 🎅'
+        : 'Наведи мышку на кнопку и попробуй успеть кликнуть — иногда она выдыхается 🎅';
     } else {
       btn.style.display = 'none';
-
       goodBtn.style.display = '';
       badBtn.style.display = '';
       goodBtn.style.visibility = 'visible';
@@ -858,37 +894,29 @@
       badBtn.classList.add('idle-anim');
       goodBtn.textContent = '✅';
       badBtn.textContent = '❌';
-
       requestAnimationFrame(() => randomSpotPair(goodBtn, badBtn, DIFF.dual.minPairDist));
-
       hint.textContent = isTouch
-        ? 'Коснись ✅, но не ❌ — иначе проиграешь! Кнопки тоже убегают 😉'
-        : 'Нажми на ✅, но не трогай ❌ — иначе проиграешь! Обе кнопки тоже убегают 😉';
+        ? 'Коснись ✅, но не ❌ — иначе проиграешь! Кнопки тоже убегают 🎄'
+        : 'Нажми на ✅, но не трогай ❌ — иначе проиграешь! Обе кнопки тоже убегают 🎄';
     }
     hint.style.opacity = '';
   }
-
   modeClassicBtn.addEventListener('click', () => setMode('classic'));
   modeDualBtn.addEventListener('click', () => setMode('dual'));
 
   /* ============================================================
-     ОБРАБОТКА КЛАССИКИ
+     СОБЫТИЯ КЛАССИКИ
      ============================================================ */
   btn.addEventListener('pointerenter', (e) => {
     hovering = true;
     if (caught || stunned || mode !== 'classic') return;
-    // На тач-устройствах pointerenter приходит одновременно с касанием —
-    // не уклоняемся здесь, чтобы не «съесть» попытку дважды.
     if (e.pointerType === 'touch') return;
     dodge();
   });
   btn.addEventListener('pointerleave', () => { hovering = false; });
-
-  // На тач: уклонение по pointerdown, до клика
   btn.addEventListener('pointerdown', (e) => {
     if (mode !== 'classic' || caught) return;
     if (e.pointerType === 'touch' && !stunned) {
-      // На тач-устройстве первое касание = уклонение, а не победа
       e.preventDefault();
       touchDodged = true;
       touchTime = performance.now();
@@ -898,30 +926,27 @@
     e.preventDefault();
     winClassic();
   });
-
   btn.addEventListener('click', (e) => {
     if (mode !== 'classic') return;
     e.preventDefault();
-    // На тач: если только что было уклонение — игнорируем клик
     if (isTouch && touchDodged && performance.now() - touchTime < 350) {
       touchDodged = false;
       return;
     }
     winClassic();
   });
-
   btn.addEventListener('animationend', (e) => {
     if (e.animationName === 'pop') btn.classList.remove('pop');
   });
 
   /* ============================================================
-     ОБРАБОТКА DUAL
+     СОБЫТИЯ DUAL
      ============================================================ */
   function bindDual(el, isGood) {
     el.addEventListener('pointerenter', (e) => {
       if (isGood) goodHover = true; else badHover = true;
       if (caught || mode !== 'dual') return;
-      if (e.pointerType === 'touch') return; // на тач — обрабатываем в pointerdown
+      if (e.pointerType === 'touch') return;
       if (isGood && goodStunned) return;
       if (!isGood && badStunned) return;
       dualDodge(el, isGood);
@@ -929,12 +954,9 @@
     el.addEventListener('pointerleave', () => {
       if (isGood) goodHover = false; else badHover = false;
     });
-
     el.addEventListener('pointerdown', (e) => {
       if (mode !== 'dual' || caught) return;
       if (e.pointerType === 'touch') {
-        // На тач: если кнопка не «устала» — она убегает (касание = попытка).
-        // Если устала — касание = клик (победа/поражение).
         const isStunned = isGood ? goodStunned : badStunned;
         if (!isStunned) {
           e.preventDefault();
@@ -947,7 +969,6 @@
       e.preventDefault();
       if (isGood) winDual(); else loseDual();
     });
-
     el.addEventListener('click', (e) => {
       if (mode !== 'dual' || caught) return;
       e.preventDefault();
@@ -957,7 +978,6 @@
       }
       if (isGood) winDual(); else loseDual();
     });
-
     el.addEventListener('animationend', (e) => {
       if (e.animationName === 'dualPop') el.classList.remove('pop');
     });
@@ -971,19 +991,17 @@
   againBtn.addEventListener('click', () => {
     overlay.classList.remove('show', 'loss');
     clearTimeout(stunTimer); clearTimeout(goodStunTimer); clearTimeout(badStunTimer);
-
     caught = false; stunned = false;
     goodStunned = false; badStunned = false;
     dodges = 0; goodDodges = 0; badDodges = 0;
     lastPhrase = '';
     roundStart = attempts;
     touchDodged = false;
-
     if (mode === 'classic') {
       btn.classList.remove('caught', 'stunned', 'pop');
-      btn.textContent = 'Нажми меня! 😜';
+      btn.textContent = 'Поймай меня! 🎁';
       btn.style.background = '';
-      applyColor('#ff2e63');
+      applyColor('#c1121f');
       requestAnimationFrame(() => centerButton(btn));
     } else {
       goodBtn.classList.remove('caught', 'stunned', 'pop', 'dimmed');
@@ -992,7 +1010,6 @@
       badBtn.classList.add('idle-anim');
       requestAnimationFrame(() => randomSpotPair(goodBtn, badBtn, DIFF.dual.minPairDist));
     }
-
     hint.style.opacity = '';
     btn.blur(); goodBtn.blur(); badBtn.blur();
   });
@@ -1038,12 +1055,12 @@
 
   function init() {
     sizeCanvas();
+    initSnow();
     if (attempts === 0 && !caught) centerButton(btn);
     btn.style.visibility = 'visible';
     goodBtn.style.display = 'none';
     badBtn.style.display = 'none';
   }
-
   init();
   window.addEventListener('load', init);
 
